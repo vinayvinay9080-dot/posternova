@@ -24,7 +24,7 @@ PosterNova is a free, mobile-first poster maker for students, families, shops an
 ## ✨ Features
 
 - 📱 Designed first for phones with big touch-friendly buttons
-- 🎂 12 premium templates: Royal Birthday, Party Pop, Festival Glow, Neon Business, Mega Offer, College Fest, Cyber Quote, Food Carnival, Sports Fire, Pink Wish, Golden Success and Travel Vibes
+- 🎂 AI-generated professional poster backgrounds plus 12 premium templates: Royal Birthday, Party Pop, Festival Glow, Neon Business, Mega Offer, College Fest, Cyber Quote, Food Carnival, Sports Fire, Pink Wish, Golden Success and Travel Vibes
 - ✨ Animated-looking patterns including confetti, royal stars, rays, waves, neon grid, hearts and diagonal sports stripes
 - 🖼️ Add a photo from the phone gallery
 - 🔒 Photo stays in the browser and is not uploaded

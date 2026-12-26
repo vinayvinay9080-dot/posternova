@@ -13,6 +13,8 @@ export default function App(){
   const [templateId,setTemplateId]=useState('birthday');
   const [design,setDesign]=useState({...TEMPLATES[0],date:'',photo:'',titleSize:92});
   const [message,setMessage]=useState('');
+  const [aiPrompt,setAiPrompt]=useState('royal birthday party with golden crown and balloons');
+  const [aiLoading,setAiLoading]=useState(false);
 
   useEffect(()=>{ if(canvasRef.current) drawPoster(canvasRef.current,design); },[design]);
 
@@ -27,6 +29,17 @@ export default function App(){
     const colors=COLOR_PAIRS[Math.floor(Math.random()*COLOR_PAIRS.length)];
     const emoji=STICKERS[Math.floor(Math.random()*STICKERS.length)];
     setTemplateId(t.id); setDesign(d=>({...t,colors,emoji,date:d.date,photo:d.photo,titleSize:d.titleSize}));
+  };
+  const generateAi=()=>{
+    if(!aiPrompt.trim())return;
+    setAiLoading(true);setMessage('AI is creating your professional poster background… ✨');
+    const prompt=`${aiPrompt}, premium vertical poster background, cinematic lighting, professional graphic designer edit, ultra detailed, empty clean space in center for text, no text, no words, no letters`;
+    const seed=Math.floor(Math.random()*999999);
+    const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=864&height=1080&seed=${seed}&model=flux&nologo=true`;
+    const img=new Image();img.crossOrigin='anonymous';
+    img.onload=()=>{update('aiImage',url);setAiLoading(false);setMessage('AI poster background ready 🔥');};
+    img.onerror=()=>{setAiLoading(false);setMessage('AI is busy right now. Tap Generate again after a few seconds.');};
+    img.src=url;
   };
   const getFile=async()=>{
     const blob=await canvasToBlob(canvasRef.current);
@@ -62,17 +75,29 @@ export default function App(){
       </section>
 
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-xl font-black">Choose a premium template</h3>
+        <h3 className="text-xl font-black">Choose an AI poster style</h3>
         <button onClick={randomDesign} className="chip"><Shuffle className="mr-1 inline" size={16}/>Surprise me</button>
       </div>
       <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
-        {TEMPLATES.map(t=><button key={t.id} onClick={()=>chooseTemplate(t)} className={`relative min-h-28 overflow-hidden rounded-3xl border-2 p-3 text-left shadow-lg transition active:scale-95 ${templateId===t.id?'border-amber-300 ring-4 ring-amber-300/25':'border-white/15'}`} style={{background:`linear-gradient(145deg,${t.colors[0]},${t.colors[1]})`}}>
+        {TEMPLATES.map(t=><button key={t.id} onClick={()=>chooseTemplate(t)} className={`relative min-h-28 overflow-hidden rounded-3xl border-2 p-3 text-left shadow-lg transition active:scale-95 ${templateId===t.id?'border-amber-300 ring-4 ring-amber-300/25':'border-white/15'}`} style={{background:t.aiImage?`linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.62)),url(${t.aiImage}) center/cover`:`linear-gradient(145deg,${t.colors[0]},${t.colors[1]})`}}>
           <span className="absolute -right-3 -top-4 text-6xl opacity-25">{t.emoji}</span>
           <span className="relative text-3xl">{t.emoji}</span>
           <span className="relative mt-3 block text-sm font-black leading-tight">{t.category}</span>
           <span className="relative mt-1 block text-[10px] font-black tracking-wider" style={{color:t.accent}}>{t.badge}</span>
         </button>)}
       </div>
+
+      <section className="card mt-5 border-pink-400/30 bg-gradient-to-br from-violet-600/25 via-pink-600/15 to-amber-500/15">
+        <h3 className="flex items-center gap-2 text-2xl font-black"><Sparkles className="text-amber-300"/> Create with AI</h3>
+        <p className="mt-2 text-slate-200">Type any idea. AI will create a cool professional-editor style background for your poster.</p>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input className="input flex-1" value={aiPrompt} onChange={e=>setAiPrompt(e.target.value)} placeholder="Example: cyberpunk hacker king, neon city"/>
+          <button className="btn shrink-0" onClick={generateAi} disabled={aiLoading}><Sparkles/>{aiLoading?'Creating AI…':'Generate AI Poster'}</button>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {['royal birthday king golden crown','cyberpunk hacker neon city','luxury festival diya lights','anime college fest concert','cinematic food burger advertisement'].map(x=><button key={x} className="chip !py-2 text-xs" onClick={()=>setAiPrompt(x)}>{x}</button>)}
+        </div>
+      </section>
 
       <section className="mt-4 grid items-start gap-5 lg:grid-cols-[1fr_420px]">
         <div className="card order-2 lg:order-1">

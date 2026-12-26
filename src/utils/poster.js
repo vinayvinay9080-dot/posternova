@@ -1,10 +1,10 @@
 export const TEMPLATES = [
-  { id:'royal-birthday', category:'Royal Birthday', emoji:'👑', badge:'BIRTHDAY KING', title:'Happy Birthday!', subtitle:'A royal day for a special person. Eat cake, smile big and shine brighter!', footer:'With love ❤️', colors:['#111827','#7c2d12'], accent:'#facc15', pattern:'royal', layout:'center', font:'Georgia' },
+  { id:'royal-birthday', category:'Royal Birthday', emoji:'👑', badge:'BIRTHDAY KING', title:'Happy Birthday!', subtitle:'A royal day for a special person. Eat cake, smile big and shine brighter!', footer:'With love ❤️', colors:['#111827','#7c2d12'], accent:'#facc15', pattern:'royal', aiImage:'/ai/royal-birthday.svg', layout:'center', font:'Georgia' },
   { id:'party-pop', category:'Party Pop', emoji:'🎉', badge:'PARTY TIME', title:'Let’s Celebrate!', subtitle:'Music, friends, food and unforgettable memories.', footer:'See you there!', colors:['#ec4899','#7c3aed'], accent:'#fef08a', pattern:'confetti', layout:'center', font:'Arial Black' },
-  { id:'festival-glow', category:'Festival Glow', emoji:'🪔', badge:'FESTIVAL WISHES', title:'Happy Festival!', subtitle:'May your home fill with light, happiness and success.', footer:'Warm wishes ✨', colors:['#7f1d1d','#f59e0b'], accent:'#fff7ed', pattern:'stars', layout:'center', font:'Georgia' },
-  { id:'neon-business', category:'Neon Business', emoji:'🚀', badge:'GRAND OPENING', title:'We Are Open!', subtitle:'Visit us today for special launch offers and amazing service.', footer:'Call now 📞', colors:['#020617','#155e75'], accent:'#22d3ee', pattern:'neon', layout:'left', font:'Arial Black' },
+  { id:'festival-glow', category:'Festival Glow', emoji:'🪔', badge:'FESTIVAL WISHES', title:'Happy Festival!', subtitle:'May your home fill with light, happiness and success.', footer:'Warm wishes ✨', colors:['#7f1d1d','#f59e0b'], accent:'#fff7ed', pattern:'stars', layout:'center', font:'Georgia', aiImage:'/ai/festival-glow.svg' },
+  { id:'neon-business', category:'Neon Business', emoji:'🚀', badge:'GRAND OPENING', title:'We Are Open!', subtitle:'Visit us today for special launch offers and amazing service.', footer:'Call now 📞', colors:['#020617','#155e75'], accent:'#22d3ee', pattern:'neon', aiImage:'/ai/neon-business.svg', layout:'left', font:'Arial Black' },
   { id:'mega-offer', category:'Mega Offer', emoji:'🔥', badge:'LIMITED TIME', title:'50% OFF', subtitle:'Big savings are here. Hurry before the offer ends!', footer:'Shop now 🛍️', colors:['#dc2626','#f97316'], accent:'#ffffff', pattern:'rays', layout:'center', font:'Arial Black' },
-  { id:'college-fest', category:'College Fest', emoji:'🎓', badge:'CAMPUS EVENT', title:'College Fest 2026', subtitle:'Music • Dance • Games • Food • Full Fun', footer:'All students are welcome!', colors:['#312e81','#db2777'], accent:'#facc15', pattern:'waves', layout:'center', font:'Arial Black' },
+  { id:'college-fest', category:'College Fest', emoji:'🎓', badge:'CAMPUS EVENT', title:'College Fest 2026', subtitle:'Music • Dance • Games • Food • Full Fun', footer:'All students are welcome!', colors:['#312e81','#db2777'], accent:'#facc15', pattern:'waves', layout:'center', font:'Arial Black', aiImage:'/ai/college-fest.svg' },
   { id:'cyber-quote', category:'Cyber Quote', emoji:'💻', badge:'DAILY MOTIVATION', title:'Build. Learn. Rise.', subtitle:'Small steps every day create big success.', footer:'— Vinay', colors:['#020617','#14532d'], accent:'#4ade80', pattern:'grid', layout:'left', font:'Courier New' },
   { id:'food-carnival', category:'Food Carnival', emoji:'🍔', badge:'TASTY WEEKEND', title:'Food Carnival!', subtitle:'Fresh, hot and made with love. Come hungry!', footer:'Order now 😋', colors:['#14532d','#f59e0b'], accent:'#ffffff', pattern:'circles', layout:'center', font:'Arial Black' },
   { id:'sports-fire', category:'Sports Fire', emoji:'🏆', badge:'MATCH DAY', title:'Game On!', subtitle:'Come, cheer loud and support your team.', footer:'See you at the ground!', colors:['#052e16','#0284c7'], accent:'#fef08a', pattern:'diagonal', layout:'left', font:'Arial Black' },
@@ -67,7 +67,16 @@ export async function drawPoster(canvas, design) {
   const gradient=ctx.createLinearGradient(0,0,W,H);
   gradient.addColorStop(0,design.colors[0]);gradient.addColorStop(1,design.colors[1]);
   ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
-  drawPattern(ctx,design,W,H);
+  if(design.aiImage){
+    try{
+      const bg=await loadImage(design.aiImage);
+      const scale=Math.max(W/bg.width,H/bg.height),bw=bg.width*scale,bh=bg.height*scale;
+      ctx.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh);
+      const shade=ctx.createLinearGradient(0,0,0,H);
+      shade.addColorStop(0,'rgba(0,0,0,.52)');shade.addColorStop(.48,'rgba(0,0,0,.18)');shade.addColorStop(1,'rgba(0,0,0,.72)');
+      ctx.fillStyle=shade;ctx.fillRect(0,0,W,H);
+    }catch{ drawPattern(ctx,design,W,H); }
+  }else drawPattern(ctx,design,W,H);
 
   const glow=ctx.createRadialGradient(W/2,430,80,W/2,430,620);
   glow.addColorStop(0,'rgba(255,255,255,.28)');glow.addColorStop(1,'rgba(255,255,255,0)');
@@ -129,5 +138,5 @@ export async function drawPoster(canvas, design) {
   return canvas;
 }
 
-function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
+function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();if(/^https?:/.test(src))img.crossOrigin='anonymous';img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
 export function canvasToBlob(canvas){return new Promise(resolve=>canvas.toBlob(resolve,'image/png',1));}
