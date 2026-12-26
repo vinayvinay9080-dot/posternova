@@ -61,9 +61,17 @@ export default function App(){
         <p className="mx-auto mt-3 max-w-xl text-base text-slate-300 sm:text-lg">No login. Choose a design, add your photo and words, then download or share.</p>
       </section>
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        {TEMPLATES.map(t=><button key={t.id} onClick={()=>chooseTemplate(t)} className={`chip ${templateId===t.id?'chip-active':''}`}>{t.emoji} {t.category}</button>)}
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h3 className="text-xl font-black">Choose a premium template</h3>
         <button onClick={randomDesign} className="chip"><Shuffle className="mr-1 inline" size={16}/>Surprise me</button>
+      </div>
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-6">
+        {TEMPLATES.map(t=><button key={t.id} onClick={()=>chooseTemplate(t)} className={`relative min-h-28 overflow-hidden rounded-3xl border-2 p-3 text-left shadow-lg transition active:scale-95 ${templateId===t.id?'border-amber-300 ring-4 ring-amber-300/25':'border-white/15'}`} style={{background:`linear-gradient(145deg,${t.colors[0]},${t.colors[1]})`}}>
+          <span className="absolute -right-3 -top-4 text-6xl opacity-25">{t.emoji}</span>
+          <span className="relative text-3xl">{t.emoji}</span>
+          <span className="relative mt-3 block text-sm font-black leading-tight">{t.category}</span>
+          <span className="relative mt-1 block text-[10px] font-black tracking-wider" style={{color:t.accent}}>{t.badge}</span>
+        </button>)}
       </div>
 
       <section className="mt-4 grid items-start gap-5 lg:grid-cols-[1fr_420px]">
